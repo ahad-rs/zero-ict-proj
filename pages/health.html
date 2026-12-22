@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Health and damage — ZERO</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <!-- nav.js builds the background video and the nav bar. -->
+    <script src="../nav.js"></script>
+    <main class="page">
+      <h1>Health and damage</h1>
+      <p class="lead">You have 30 HP for the whole run.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Taking damage</h3>
+          <p>When no card in your hand can be played, you lose HP equal to the distance between the counter and zero.</p>
+        </article>
+        <article class="card">
+          <h3>Example</h3>
+          <p>The counter stops at 2: you lose 2 HP. It stops at −7: you lose 7 HP.</p>
+        </article>
+        <article class="card">
+          <h3>No healing</h3>
+          <p>HP never comes back, so ending close to zero matters.</p>
+        </article>
+        <article class="card">
+          <h3>Game over</h3>
+          <p>At 0 HP the run ends. Failing the final stage also ends the run.</p>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>
