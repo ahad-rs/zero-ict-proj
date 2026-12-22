@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" class="framed">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZERO</title>
+    <link rel="stylesheet" href="style.css" />
+    <!--Must run first: it sends this page to the shell if opened on its own-->
+    <script src="nav.js"></script>
+  </head>
+  <body>
+    <!--Mute buttons/toggleswitches setup in motion.js-->
+    <button
+      id="muteButton"
+      class="mute-button"
+      aria-label="Mute sound effects"
+      aria-pressed="false"
+    >
+      <img src="assets/icons/sound.png" alt="" />
+    </button>
+    <button
+      id="musicMuteButton"
+      class="mute-button"
+      aria-label="Mute music"
+      aria-pressed="false"
+    >
+      <img src="assets/icons/music.png" alt="" />
+    </button>
+    <!--[INFO] Shop screen between stages and filled in by shop.js-->
+    <section id="shopScreen" class="shop-screen" aria-label="Card shop">
+      <header class="shop-top">
+        <div class="shop-top-left">
+          <span class="shop-brand">ZERO</span
+          ><span id="shopMode">STAGE CLEARED · CARD SHOP</span>
+        </div>
+      </header>
+      <div class="shop-stage">
+        <span id="shopStage"></span
+        ><span id="shopStatus">Buy cards for your deck</span>
+      </div>
+      <!--Health bar inside the shop(above deck)-->
+      <div class="shop-health">
+        <div class="shop-health-fill" id="shopHealthFill"></div>
+        <span id="shopHealthText"></span>
+      </div>
+      <!--cards in your deck drawn by renderShop() -->
+      <div id="ownedGrid" class="owned-grid" aria-label="Your cards"></div>
+      <div class="shop-toolbar">
+        <span id="ownedCount"></span><span id="shopNotice"></span>
+        <!--Play button inside shop-->
+        <button id="shopGo" class="shop-go" aria-label="Start next stage">
+          ▶
+        </button>
+        <!--current money-->
+        <div class="shop-wallet">$ <b id="moneyValue">0</b></div>
+      </div>
+      <div class="shop-buy-area">
+        <div class="shop-section-title">
+          BUY CARDS <small id="mathShopInfo"></small>
+        </div>
+        <!--math + special offers both end up here-->
+        <div id="shopOffers" class="shop-offers"></div>
+      </div>
+    </section>
+
+    <!-- [INFO] Game screen-->
+    <div class="game-shell">
+      <header class="score-head">
+        <span class="eyebrow">SCORE</span>
+        <strong id="scoreLabel">0</strong>
+      </header>
+
+      <!--current stage number and its goal(dont know why i even did this goal is always 0)-->
+      <aside class="stage-track" aria-label="Stage progress">
+        <p id="stageLabel"></p>
+        <p id="stageGoal">Goal 0</p>
+      </aside>
+
+      <!--Special cards you hold, they last for one stage-->
+      <aside id="specials" class="specials" aria-label="Special cards"></aside>
+
+      <main class="arena">
+        <div class="counter-block" aria-live="polite">
+          <div class="counter-row">
+            <div id="counter" class="counter">0</div>
+            <!--twins only second counter-->
+            <div id="counterB" class="counter" hidden>0</div>
+          </div>
+          <div class="counter-note">REACH ZERO</div>
+        </div>
+        <!--Hints and results-->
+        <div id="message" class="game-message" aria-live="polite"></div>
+      </main>
+
+      <section class="play-area" aria-label="Card hand and health">
+        <!--Your hand, fanned out by game.js-->
+        <div id="hand" class="fan-hand" aria-label="Math cards in hand"></div>
+        <div class="health-row">
+          <div class="health-track">
+            <div id="hpFill" class="health-fill"></div>
+            <span id="hpLabel" class="health-number">30</span>
+          </div>
+        </div>
+      </section>
+
+      <!--Pop-up for Game Over and similar messages-->
+      <div id="overlay" class="overlay">
+        <div id="dialog" class="dialog"></div>
+      </div>
+    </div>
+
+    <!--order matters here as data.js defines everything the rest use-->
+    <script src="data.js"></script>
+    <script src="shop.js"></script>
+    <script src="motion.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

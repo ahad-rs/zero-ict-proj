@@ -1,0 +1,1271 @@
+/* pages are see-through so the shell video shows behind them */
+/* [INFO] Basics */
+:root {
+  --accent-green: #62ff47;
+  --accent-orange: #ffe385;
+  --green-rgb: 98, 255, 71;
+  --orange-rgb: 255, 180, 133;
+  /* top space for the nav bar */
+  --nav-space: 80px;
+
+  /* glass recipes, used in the glass panels section */
+  /* tinted: game screen, shop, dialog */
+  --glass: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.06)
+  );
+  --glass-border: 1px solid rgba(255, 255, 255, 0.3);
+  --glass-blur: blur(16px) saturate(160%);
+  --glass-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  /* flat: nav bar + info cards */
+  --glass-flat: rgba(255, 255, 255, 0.12);
+  --glass-flat-blur: blur(16px);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    sans-serif;
+  background: transparent;
+  color: #fff;
+}
+/* colour on html only, a body background hides the video */
+html {
+  background: #101010;
+}
+html.framed {
+  background: transparent;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 3px;
+}
+
+/* [INFO] Background video */
+#bgVideo {
+  opacity: 0;
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#bgVideo.ready {
+  opacity: 1;
+  transition: opacity 0.25s;
+}
+.bg-shade {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* [INFO] Nav bar */
+/* glass look comes from the glass section */
+.topnav {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: min(1000px, calc(100% - 24px));
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 20px;
+  border-radius: 999px;
+}
+.brand {
+  font:
+    700 18px ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.18em;
+  color: #fff;
+  text-decoration: none;
+}
+.links {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.links a {
+  flex: none;
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-size: 14px;
+}
+.links a:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+.links a.current {
+  background: rgba(255, 255, 255, 0.9);
+  color: #181818;
+}
+.arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  /* font-size 0 hides the text, the chevron is the ::before */
+  font-size: 0;
+}
+.arrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 0 2.5px 2.5px;
+  /* offsets are eyeballed so it looks centred */
+  transform: translateY(6px) translateX(1px) rotate(45deg);
+}
+/* same chevron, flipped */
+#next::before {
+  transform: translateY(6px) translateX(-2px) rotate(-135deg);
+}
+.arrow:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.28);
+}
+.arrow:disabled {
+  opacity: 0.35;
+}
+
+/* [INFO] Glass panels */
+.score-head,
+.counter-block,
+.health-track,
+.health-fill,
+.dialog,
+.owned-slot.filled,
+.shop-offer,
+.shop-go,
+.page .card,
+.game-card .art {
+  background: var(--glass);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.topnav {
+  background: var(--glass-flat);
+  border: var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-flat-blur);
+  backdrop-filter: var(--glass-flat-blur);
+}
+
+/* [INFO] Info pages */
+/* nav.js puts .info on html so info pages can scroll */
+/* whole window scrolls, so the scrollbar doesn't move with the content */
+html.info,
+html.info body {
+  height: auto;
+  overflow: visible;
+}
+html.info {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+.page {
+  padding: calc(var(--nav-space) + 36px)
+    max(24px, calc((100% - 980px) / 2 + 24px)) 64px;
+  animation: fade-in 0.4s ease both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.page h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 300;
+  margin: 0 0 12px;
+}
+.page .lead {
+  font-size: 18px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 62ch;
+  margin: 0 0 12px;
+}
+.page .section-title {
+  font-size: 22px;
+  font-weight: 500;
+  margin: 40px 0 14px;
+}
+.page .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.page .card {
+  border-radius: 20px;
+  padding: 20px 22px;
+}
+.page .card h3 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+.page .card p {
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.6;
+  margin: 0;
+}
+.page .card ul {
+  margin: 0;
+  padding-left: 20px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.6;
+}
+.page .card b {
+  color: #fff;
+}
+.page code {
+  font-family: ui-monospace, Consolas, monospace;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.page a {
+  color: var(--accent-green);
+}
+.page .mini {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 64px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: 20px;
+  font-weight: 600;
+}
+.page .big {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 34px;
+  font-weight: 300;
+  margin: 0 0 6px;
+}
+.page .placeholder {
+  font-size: 12px;
+  color: var(--accent-green);
+}
+
+/* [INFO] Page transitions */
+/* chrome, edge, safari 18.2+ only */
+/* nav stays put, only the page slides */
+@view-transition {
+  navigation: auto;
+}
+.topnav {
+  view-transition-name: nav;
+}
+.page {
+  view-transition-name: page;
+}
+/* inside the shell there's no cross-page transition, keep the fade-in */
+html.framed .page {
+  animation: fade-in 0.4s ease both;
+}
+@supports (view-transition-name: none) {
+  .page {
+    animation: none;
+  }
+}
+@keyframes slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+::view-transition-old(page) {
+  animation: slide-out 0.3s ease both;
+}
+::view-transition-new(page) {
+  animation: slide-in 0.3s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* [INFO] Game screen */
+/* covers the page, slides up out of the way when the shop opens */
+.game-shell {
+  position: fixed;
+  inset: var(--nav-space) 0 0 0;
+  z-index: 5;
+  height: calc(100dvh - var(--nav-space));
+  overflow: hidden;
+  /* up by its own height + nav space so it fully leaves */
+  transform: translateY(calc(-100% - var(--nav-space) - 24px));
+  visibility: hidden;
+  transition:
+    transform 0.72s cubic-bezier(0.22, 0.78, 0.2, 1),
+    /* hide only after the slide finishes */ visibility 0s 0.72s;
+}
+body.in-game .game-shell {
+  transform: translateY(0);
+  visibility: visible;
+  transition:
+    transform 0.72s cubic-bezier(0.22, 0.78, 0.2, 1),
+    /* show right away when sliding in */ visibility 0s;
+}
+.score-head {
+  position: absolute;
+  top: 8px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.06;
+  z-index: 2;
+  padding: 6px 30px 8px;
+  border-radius: 20px;
+}
+.eyebrow {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  letter-spacing: 0.09em;
+}
+.score-head strong {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: clamp(36px, 5.1vw, 54px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  min-width: calc(4ch + 0.16em);
+  text-align: center;
+}
+.stage-track {
+  position: absolute;
+  left: 24px;
+  top: 19%;
+  bottom: 20%;
+  width: 85px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  z-index: 2;
+}
+.stage-track p {
+  margin: 0 0 0 25px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.8);
+}
+.arena {
+  position: absolute;
+  inset: 8px 110px 27%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+.counter-block {
+  text-align: center;
+  margin-top: 0;
+  padding: 22px 54px 18px;
+  border-radius: 32px;
+}
+.counter {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: clamp(88px, 12vw, 150px);
+  font-weight: 200;
+  letter-spacing: 0.025em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  /* room for 2 chars so the box doesn't shrink on 1 digit */
+  min-width: calc(2ch + 0.05em);
+  color: #fff;
+  text-shadow: 0 0 40px rgba(255, 255, 255, 0.4);
+  transition:
+    color 0.22s,
+    text-shadow 0.22s,
+    opacity 0.4s,
+    transform 0.4s;
+}
+.counter.zero {
+  color: var(--accent-green);
+  text-shadow: 0 0 40px rgba(var(--green-rgb), 0.7);
+}
+/* reacts when a flying card lands, see motion.js */
+.counter.counter-hit {
+  color: var(--accent-green);
+  text-shadow: 0 0 36px rgba(var(--green-rgb), 0.8);
+}
+.counter.counter-reject {
+  color: var(--accent-orange);
+  text-shadow: 0 0 30px rgba(var(--orange-rgb), 0.8);
+}
+.counter-note {
+  margin-top: 11px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.25em;
+}
+.game-message {
+  position: absolute;
+  top: 72%;
+  max-width: 550px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+}
+.play-area {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(780px, 82vw);
+  height: 242px;
+  z-index: 4;
+}
+
+/* [INFO] Cards */
+/* hand fans out using --angle and --lift from game.js */
+.fan-hand {
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 205px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.game-card {
+  --angle: 0deg;
+  --lift: 0px;
+  position: relative;
+  flex: 0 0 114px;
+  width: 114px;
+  height: 164px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  margin: 0 -17px;
+  transform-origin: 50% 135%;
+  transform: translateY(var(--lift)) rotate(var(--angle)) scale(1);
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.35s ease,
+    outline-color 0.35s ease;
+  pointer-events: auto;
+  z-index: 1;
+  outline: 2px solid transparent;
+  perspective: 600px;
+}
+.game-card:focus-visible {
+  outline-color: #fff;
+}
+/* .art is the card face so the whole face tilts */
+.game-card .art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  color: #fff;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform 0.1s,
+    box-shadow 0.35s ease;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    translate: 0 -3px;
+  }
+}
+.game-card:hover .art {
+  scale: 1.05;
+}
+.fan-hand .game-card:hover,
+.fan-hand .game-card:focus-visible {
+  transform: translateY(calc(var(--lift) - 38px)) rotate(0deg) scale(1.12);
+  z-index: 30;
+}
+.fan-hand .game-card:hover .art {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.1)
+  );
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+/* invisible strip keeps the mouse on the card, otherwise it flickers */
+.fan-hand .game-card:hover::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 40px;
+}
+/* copy of a card flying to the counter, see motion.js */
+/* --dx / --dy come from JS */
+.game-card.flying-card {
+  position: fixed;
+  margin: 0;
+  transform: translate(0px, 0px) perspective(350px) rotateX(0deg) scale(1);
+  transform-origin: center;
+  pointer-events: none;
+  z-index: 80;
+  transition:
+    transform var(--fly-time, 0.4s) ease-out,
+    opacity 0.125s ease-out;
+}
+.game-card.flying-card .art {
+  transform: none;
+  animation: none;
+}
+.game-card.flying-card.arrive {
+  transform: translate(var(--dx), var(--dy)) perspective(350px) rotateX(65deg)
+    scale(0.65);
+}
+.game-card.flying-card.vanish {
+  opacity: 0;
+}
+.glyph {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+.game-card .glyph {
+  font-size: 47px;
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+}
+.game-card img,
+.owned-slot img,
+.shop-offer img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  /* older browsers */
+  image-rendering: crisp-edges;
+}
+
+/* [INFO] Health bar */
+.health-row {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: min(390px, 94%);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.health-track {
+  position: relative;
+  height: 12px;
+  width: 100%; /* always full width, even on small screens */
+  max-width: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  overflow: visible; /* the number sits over the bar */
+}
+.health-fill,
+.shop-health-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent-green) 80%, transparent),
+    color-mix(in srgb, var(--accent-green) 80%, transparent)
+  );
+  box-shadow: 0 0 14px rgba(var(--green-rgb), 0.7);
+}
+.health-fill {
+  transition: width 0.25s;
+}
+.health-number {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  min-width: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* [INFO] Pop-up dialog */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+/* game.js adds .open */
+.overlay.open {
+  display: flex;
+}
+.dialog {
+  color: #fff;
+  width: min(520px, 96vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 24px;
+  border-radius: 24px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0.07)
+  );
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+}
+.dialog h2 {
+  margin: 0 0 12px;
+  font-size: 26px;
+}
+.dialog p {
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.5;
+}
+.dialog .actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.dialog button {
+  background: rgba(255, 255, 255, 0.88);
+  color: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 9px;
+  padding: 11px 15px;
+}
+
+/* [INFO] Shop screen */
+/* shop sits under the game screen */
+.shop-screen {
+  position: fixed;
+  inset: var(--nav-space) 0 0 0;
+  z-index: 1;
+  color: #fff;
+  padding: 16px 20px 25px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+/* fades out fast so it doesn't show through the sliding game screen */
+body.in-game .shop-screen {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s,
+    visibility 0s 0.15s;
+}
+.shop-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.shop-top-left {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.shop-brand {
+  font:
+    700 25px ui-monospace,
+    monospace;
+  letter-spacing: 0.18em;
+  color: #fff;
+}
+#shopMode {
+  font-size: 12px;
+  letter-spacing: 0.11em;
+  color: rgba(255, 255, 255, 0.7);
+}
+.shop-wallet {
+  font:
+    26px ui-monospace,
+    monospace;
+  color: var(--accent-orange);
+}
+.shop-stage {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+}
+#shopStage {
+  color: var(--accent-orange);
+  letter-spacing: 0.1em;
+}
+.shop-health {
+  position: relative;
+  align-self: center;
+  width: 230px;
+  height: 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  text-align: center;
+  margin: 1px 0 9px;
+}
+.shop-health-fill {
+  transition: width 0.2s;
+}
+#shopHealthText {
+  position: absolute;
+  inset: -4px 0 auto;
+  font-size: 12px;
+  text-shadow: 0 2px 3px #171717;
+}
+.owned-grid {
+  align-self: center;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(65px, 82px));
+  gap: 12px 15px;
+  min-height: 226px;
+  align-content: start;
+}
+.owned-slot {
+  width: 82px;
+  height: 102px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.owned-slot:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.owned-slot.filled {
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.owned-slot .art,
+.shop-offer .art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.owned-slot .glyph {
+  font-size: 35px;
+}
+.shop-toolbar {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-height: 50px;
+  color: var(--accent-orange);
+}
+#shopNotice {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  min-width: 150px;
+  text-align: center;
+}
+.shop-go {
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--green-rgb), 0.55),
+    rgba(var(--orange-rgb), 0.35)
+  );
+  color: #fff;
+  width: 76px;
+  height: 46px;
+  font-size: 27px;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.shop-go:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--green-rgb), 0.75),
+    rgba(var(--orange-rgb), 0.5)
+  );
+  transform: scale(1.06);
+}
+.shop-buy-area {
+  width: min(850px, 95vw);
+  margin: 0 auto;
+}
+.shop-section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.11em;
+  padding: 12px 0;
+}
+.shop-section-title small {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.63);
+  letter-spacing: 0;
+}
+/* 6 slots: 3 math cards then 3 specials */
+.shop-offers {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 660px;
+  margin: 0 auto;
+}
+.shop-offer {
+  position: relative;
+  aspect-ratio: 0.75;
+  min-width: 0;
+  border-radius: 14px;
+  color: #fff;
+  padding: 0;
+  overflow: hidden;
+  transition:
+    transform 0.18s,
+    border-color 0.18s;
+}
+.shop-offer:hover:not(:disabled) {
+  transform: translateY(-5px);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+.shop-offer:disabled {
+  opacity: 0.4;
+}
+.shop-offer .glyph {
+  font-size: clamp(19px, 2.5vw, 32px);
+}
+.shop-offer .price {
+  position: absolute;
+  bottom: 2px;
+  left: 4px;
+  right: 4px;
+  font:
+    11px ui-monospace,
+    monospace;
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--accent-orange);
+  border-radius: 6px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* [INFO] Effects */
+/* accept flash: game area goes white, only the counter shows (black) */
+/* nav + video are outside .game-shell so they stay visible */
+body.flash-white .game-shell {
+  background: white;
+}
+body.flash-white .game-shell *,
+body.flash-white .flying-card {
+  visibility: hidden;
+}
+body.flash-white #counter,
+body.flash-white #counterB:not([hidden]) {
+  visibility: visible;
+  color: black;
+  text-shadow: none;
+}
+/* reduced motion: no transitions */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* [INFO] Small screens */
+@media (max-width: 750px) {
+  .stage-track {
+    left: 13px;
+    top: 24%;
+    bottom: 26%;
+  }
+  .arena {
+    inset: 17% 65px 26%;
+  }
+  .play-area {
+    width: 90vw;
+    height: 205px;
+  }
+  .fan-hand {
+    height: 160px;
+  }
+  .game-card {
+    flex-basis: 83px;
+    width: 83px;
+    height: 125px;
+    margin: 0 -15px;
+  }
+  .game-card .glyph {
+    font-size: 34px;
+  }
+  .counter {
+    font-size: clamp(70px, 14vw, 110px);
+  }
+  .health-row {
+    gap: 6px;
+  }
+}
+@media (max-width: 650px) {
+  .shop-screen {
+    padding: 10px 8px;
+  }
+  .owned-grid {
+    grid-template-columns: repeat(5, minmax(44px, 62px));
+    gap: 8px;
+    min-height: 170px;
+  }
+  .owned-slot {
+    width: 62px;
+    height: 77px;
+  }
+  .owned-slot .glyph {
+    font-size: 25px;
+  }
+  .shop-offers {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .shop-toolbar {
+    gap: 8px;
+  }
+  #shopNotice {
+    min-width: 85px;
+  }
+  .shop-brand {
+    font-size: 18px;
+  }
+}
+@media (max-width: 430px) {
+  .score-head strong {
+    font-size: 40px;
+  }
+  .stage-track {
+    bottom: 28%;
+  }
+  .arena {
+    inset: 16% 38px 31%;
+  }
+  .counter {
+    font-size: 70px;
+  }
+  .game-card {
+    flex-basis: 67px;
+    width: 67px;
+    height: 103px;
+    margin: 0 -12px;
+  }
+  .game-card .glyph {
+    font-size: 27px;
+  }
+  .play-area {
+    width: 96vw;
+    bottom: 12px;
+  }
+  .fan-hand {
+    height: 150px;
+  }
+  .game-message {
+    font-size: 11px;
+  }
+}
+/* hide the logo to save room in the nav */
+@media (max-width: 640px) {
+  .brand {
+    display: none;
+  }
+}
+
+/* [INFO] Special cards and special stages */
+/* so [hidden] beats the display rules */
+[hidden] {
+  display: none !important;
+}
+.counter-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 64px);
+}
+.counter.faded {
+  opacity: 0.25;
+  transform: scale(0.8);
+}
+body[data-stage="twins"] .counter {
+  font-size: clamp(56px, 9vw, 112px);
+}
+.specials {
+  position: absolute;
+  right: 24px;
+  top: 19%;
+  bottom: 20%;
+  width: 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  z-index: 3;
+}
+.special-card {
+  width: 84px;
+  height: 100px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--orange-rgb), 0.65);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition:
+    transform 0.18s,
+    opacity 0.18s,
+    box-shadow 0.18s;
+}
+.special-card:hover {
+  transform: translateY(-4px) scale(1.05);
+}
+.special-card .glyph {
+  font-size: 30px;
+  color: var(--accent-orange);
+}
+.special-name {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.8);
+}
+/* nothing to do right now, e.g. Revert before any card is played */
+.special-card.dim {
+  opacity: 0.45;
+}
+.special-card.in-effect {
+  border-color: var(--accent-green);
+  box-shadow: 0 0 18px rgba(var(--green-rgb), 0.45);
+  cursor: default;
+}
+.special-card.in-effect:hover {
+  transform: none;
+}
+.special-offer .art {
+  align-content: center;
+  gap: 4px;
+}
+.special-offer .glyph {
+  color: var(--accent-orange);
+}
+.fan-hand.crowded .game-card {
+  margin: 0 -26px;
+}
+body[data-stage="twins"] #stageGoal {
+  color: var(--accent-orange);
+}
+body[data-stage="toxic"] #stageGoal {
+  color: var(--accent-orange);
+}
+body[data-stage="mood"] #stageGoal {
+  color: var(--accent-green);
+}
+@media (max-width: 750px) {
+  .specials {
+    right: 10px;
+    width: 56px;
+  }
+  .special-card {
+    width: 56px;
+    height: 68px;
+  }
+  .special-card .glyph {
+    font-size: 20px;
+  }
+  .special-card .special-name {
+    display: none;
+  }
+}
+
+/* [INFO] Health and stage failure */
+.score-head,
+.stage-track,
+.specials,
+.fan-hand,
+.game-message,
+.counter-note,
+.topnav {
+  transition: opacity 0.4s ease;
+}
+body.damage-scene .score-head,
+body.damage-scene .stage-track,
+body.damage-scene .specials,
+body.damage-scene .fan-hand,
+body.damage-scene .game-message,
+body.damage-scene .counter-note,
+body.damage-scene .topnav {
+  opacity: 0;
+  pointer-events: none;
+}
+body.damage-scene .fan-hand *,
+body.damage-scene .specials *,
+body.damage-scene .topnav * {
+  pointer-events: none;
+}
+body.damage-scene .health-fill {
+  transition: width 0.12s linear;
+}
+.damage-particle {
+  position: fixed;
+  width: var(--particle-size);
+  height: var(--particle-size);
+  margin: -4px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    var(--accent-orange) 35%,
+    var(--accent-orange) 75%,
+    transparent 100%
+  );
+
+  mix-blend-mode: screen;
+
+  box-shadow: 0 0 12px rgba(var(--orange-rgb), 0.8);
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* [INFO] Mute buttons */
+.mute-button {
+  position: fixed;
+  top: 82px;
+  right: 16px;
+  z-index: 90;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: var(--glass-border);
+  background: var(--glass-flat);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+}
+.mute-button img {
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* left of the sound button */
+#musicMuteButton {
+  right: 66px;
+}
+
+/* [INFO] Shell (index.html) */
+/* frames cover the window, pages inside leave room for the nav */
+.view {
+  position: fixed;
+  inset: 0;
+  /* above the video, below the nav (z-index 10) */
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  /* shell.js adds .ready after load */
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.view.ready {
+  opacity: 1;
+}
+.view.off {
+  visibility: hidden;
+  pointer-events: none;
+}
