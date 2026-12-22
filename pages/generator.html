@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How stages are made — ZERO</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <!-- nav.js builds the background video and the nav bar. -->
+    <script src="../nav.js"></script>
+    <main class="page">
+      <h1>How stages are made</h1>
+      <p class="lead">
+        The game builds each stage backwards from zero, so it can always be won.
+      </p>
+      <div class="grid">
+        <article class="card">
+          <h3>1. Aim for a target</h3>
+          <p>
+            Each stage has a target starting number that grows with the stage.
+          </p>
+        </article>
+        <article class="card">
+          <h3>2. Undo some cards</h3>
+          <p>
+            Start at 0 and undo 2 to 5 random cards from your deck. Undoing
+            <code>−3</code> adds 3. Undoing <code>÷2</code> multiplies by 2.
+          </p>
+        </article>
+        <article class="card">
+          <h3>3. Example</h3>
+          <p>
+            Undo <code>−3</code>: 0 → 3. Undo <code>÷2</code>: 3 → 6. The stage
+            starts at <b>6</b>. Play <code>÷2</code> (3), then
+            <code>−3</code> (0).
+          </p>
+        </article>
+        <article class="card">
+          <h3>4. Try 300 times</h3>
+          <p>
+            The game tries many combinations and keeps the start closest to the
+            target. Filler cards fill the rest of your hand.
+          </p>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>
